@@ -1,0 +1,33 @@
+License for the templates in this directory
+===========================================
+
+All legal agreement templates in this directory are the work of Common Paper
+(https://commonpaper.com), copied from its public GitHub repositories at
+https://github.com/CommonPaper.
+
+They are licensed under the Creative Commons Attribution 4.0 International
+License (CC BY 4.0). A copy of the license is at:
+https://creativecommons.org/licenses/by/4.0/
+
+Under CC BY 4.0 you may copy, redistribute, adapt and build on these templates
+for any purpose, including commercially, as long as you:
+  - give appropriate credit to Common Paper,
+  - provide a link to the license, and
+  - indicate if changes were made.
+
+Source repository for each file:
+  ai-addendum.md                    https://github.com/CommonPaper/AI-Addendum
+  business-associate-agreement.md   https://github.com/CommonPaper/BAA
+  cloud-service-agreement.md        https://github.com/CommonPaper/CSA
+  data-processing-agreement.md      https://github.com/CommonPaper/DPA
+  design-partner-agreement.md       https://github.com/CommonPaper/Design-Partner-Agreement
+  mutual-nda.md                     https://github.com/CommonPaper/Mutual-NDA
+  mutual-nda-cover-page.md          https://github.com/CommonPaper/Mutual-NDA
+  partnership-agreement.md          https://github.com/CommonPaper/Partnership-Agreement
+  pilot-agreement.md                https://github.com/CommonPaper/Pilot-Agreement
+  professional-services-agreement.md https://github.com/CommonPaper/PSA
+  service-level-agreement.md        https://github.com/CommonPaper/SLA
+  software-license-agreement.md     https://github.com/CommonPaper/Software-License-Agreement
+
+Files are renamed to lowercase, hyphenated names; their content is unchanged
+from the source repositories as retrieved on 2 December 2026.

@@ -1,0 +1,78 @@
+{
+  "source": "https://github.com/CommonPaper",
+  "license": "CC BY 4.0",
+  "templates": [
+    {
+      "name": "AI Addendum",
+      "description": "Addendum to a services agreement covering the provider's AI features: use of customer inputs and outputs, restrictions on training models with customer data, and related responsibilities.",
+      "filename": "templates/ai-addendum.md",
+      "source": "https://github.com/CommonPaper/AI-Addendum"
+    },
+    {
+      "name": "Business Associate Agreement",
+      "description": "HIPAA Business Associate Agreement setting out how a provider may use, disclose and safeguard protected health information (PHI) on behalf of a covered entity.",
+      "filename": "templates/business-associate-agreement.md",
+      "source": "https://github.com/CommonPaper/BAA"
+    },
+    {
+      "name": "Cloud Service Agreement",
+      "description": "Standard SaaS agreement for selling cloud software: access and use rights, restrictions, fees, term and termination, warranties, liability limits and indemnification.",
+      "filename": "templates/cloud-service-agreement.md",
+      "source": "https://github.com/CommonPaper/CSA"
+    },
+    {
+      "name": "Data Processing Agreement",
+      "description": "Data protection agreement setting out a provider's obligations as processor or subprocessor of customer personal data, including GDPR-style security, subprocessor and cross-border transfer terms.",
+      "filename": "templates/data-processing-agreement.md",
+      "source": "https://github.com/CommonPaper/DPA"
+    },
+    {
+      "name": "Design Partner Agreement",
+      "description": "Agreement giving an early design partner access to a product in development in exchange for feedback, with terms on confidentiality, ownership of feedback and term.",
+      "filename": "templates/design-partner-agreement.md",
+      "source": "https://github.com/CommonPaper/Design-Partner-Agreement"
+    },
+    {
+      "name": "Mutual Non-Disclosure Agreement (Standard Terms)",
+      "description": "Standard terms of a mutual NDA under which both parties may share confidential information for a stated purpose, with use and disclosure restrictions, exceptions and return of information. Used together with the cover page.",
+      "filename": "templates/mutual-nda.md",
+      "source": "https://github.com/CommonPaper/Mutual-NDA"
+    },
+    {
+      "name": "Mutual Non-Disclosure Agreement (Cover Page)",
+      "description": "Cover page for the mutual NDA where the parties fill in the deal-specific terms (purpose, effective date, MNDA term, term of confidentiality, governing law and jurisdiction, modifications) and sign; it incorporates the standard terms.",
+      "filename": "templates/mutual-nda-cover-page.md",
+      "source": "https://github.com/CommonPaper/Mutual-NDA"
+    },
+    {
+      "name": "Partnership Agreement",
+      "description": "Agreement for a business partnership between two companies: each party's obligations, fees and payments, a trademark license, escalation procedure, confidentiality, indemnification and term.",
+      "filename": "templates/partnership-agreement.md",
+      "source": "https://github.com/CommonPaper/Partnership-Agreement"
+    },
+    {
+      "name": "Pilot Agreement",
+      "description": "Agreement for a limited-time trial or pilot of a product so the customer can evaluate it before a full purchase, covering access, restrictions, feedback and the pilot period.",
+      "filename": "templates/pilot-agreement.md",
+      "source": "https://github.com/CommonPaper/Pilot-Agreement"
+    },
+    {
+      "name": "Professional Services Agreement",
+      "description": "Master agreement for professional services delivered under statements of work (SOWs): deliverables, acceptance, fees, intellectual property ownership, warranties and liability.",
+      "filename": "templates/professional-services-agreement.md",
+      "source": "https://github.com/CommonPaper/PSA"
+    },
+    {
+      "name": "Service Level Agreement",
+      "description": "Service level terms for a cloud service: target uptime and response time, how each is calculated, and the service credits owed when targets are missed.",
+      "filename": "templates/service-level-agreement.md",
+      "source": "https://github.com/CommonPaper/SLA"
+    },
+    {
+      "name": "Software License Agreement",
+      "description": "Agreement licensing software for the customer to install and run on its own systems: license scope, updates, open source, restrictions, fees, warranties and liability limits.",
+      "filename": "templates/software-license-agreement.md",
+      "source": "https://github.com/CommonPaper/Software-License-Agreement"
+    }
+  ]
+}
