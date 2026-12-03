@@ -8,7 +8,7 @@ The available documents are covered in the catalog.json file in the project root
 
 @catalog.json
 
-The current implementation supports only the Mutual NDA, via AI chat plus an editable form. See Implementation Status below.
+The current implementation supports all 11 catalog documents (the two Mutual NDA entries are one document), via AI chat plus an editable form. See Implementation Status below.
 
 ## Development process
 
@@ -81,13 +81,19 @@ Backend available at http://localhost:8000
 - The AI keeps asking until every required field is answered: the backend passes it the missing list and, if a
   reply asks nothing while answers are missing, appends a question (`finish_reply` in `app/chat.py`)
 
-### Planned (PL-6)
-- Support for all 11 document types from catalog.json
-- AI detects document type from user requests and routes accordingly
-- Dedicated preview/PDF components for Mutual NDA, Cloud Service Agreement, Pilot Agreement
-- Generic preview/PDF components for remaining document types (Design Partner, SLA, Professional Services, Partnership, Software License, DPA, BAA, AI Addendum)
-- Auto-focus chat input after sending messages
-- AI always asks follow-on questions when more information is needed
+### Completed (PL-6 / KAN-9)
+- Support for all 11 document types from catalog.json. `templates/fields.json` lists each document's party roles,
+  layout and curated fields (key, label, help, required); the Mutual NDA keeps its own KAN-8 code path
+- AI detects the document type from the conversation (`select_document` in `app/chat.py`). For an unsupported
+  document it says so and offers the closest supported one
+- Switching documents needs the user's confirmation (`pendingSwitch` round trip); fields then start over and only
+  the company names are kept. Details given before the first choice are carried into the chosen document
+- Dedicated preview/PDF for the Mutual NDA; Cloud Service Agreement (signed Cover Page and Order Form) and Pilot
+  Agreement (one Order Form) are page layouts of the shared cover components
+- Generic preview/PDF for the remaining documents: a Cover Page of key terms, then the standard terms parsed from
+  the template markdown (`frontend/src/lib/documents/terms.ts`). The edit form is generated from `fields.json`
+- Chat input is refocused after each reply
+- The AI keeps asking until every required field of the chosen document is answered (`finish_reply`)
 
 ### Planned (PL-7)
 - Functional user authentication with JWT tokens in HttpOnly cookies
@@ -106,8 +112,9 @@ Backend available at http://localhost:8000
 - `POST /api/auth/signout` - Clear session cookie (204)
 - `GET /api/auth/me` - Current user (401 if not signed in)
 - `GET /api/chat/greeting` - Fixed opening message from the AI
-- `POST /api/chat/message` - `{messages, fields}` in, `{reply, fields}` out (502 if the AI call fails)
+- `POST /api/chat/message` - `{messages, docType, pendingSwitch, nda, document}` in, the same plus `reply` out
+  (`docType` is null until chosen; 502 if the AI call fails)
 - `/docs` - FastAPI interactive API docs
 
 ### Config (environment variables)
-`OPENROUTER_API_KEY` (from `.env`), `DATABASE_PATH`, `STATIC_DIR`, `JWT_SECRET` (random per process if unset), `TOKEN_TTL_MINUTES` (default 1440), `SECURE_COOKIES` (default false)
+`OPENROUTER_API_KEY` (from `.env`), `DATABASE_PATH`, `STATIC_DIR`, `JWT_SECRET` (random per process if unset), `TOKEN_TTL_MINUTES` (default 1440), `SECURE_COOKIES` (default false), `TEMPLATES_DIR` (default `<repo>/templates`; `catalog.json` is read from its parent)
