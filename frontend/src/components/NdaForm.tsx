@@ -54,14 +54,15 @@ function TextField(props: {
 function TermField(props: {
   name: string;
   label: string;
+  isYears: boolean;
+  /** Null until answered. */
   years: number | null;
   openEndedLabel: string;
-  onYears: (years: number) => void;
+  onYears: (years: number | null) => void;
   onOpenEnded: () => void;
   yearsSuffix: string;
 }) {
-  const { name, label, years, openEndedLabel, onYears, onOpenEnded, yearsSuffix } = props;
-  const isYears = years !== null;
+  const { name, label, isYears, years, openEndedLabel, onYears, onOpenEnded, yearsSuffix } = props;
   return (
     <div role="radiogroup" aria-label={label}>
       <span className={labelClass}>{label}</span>
@@ -72,7 +73,7 @@ function TermField(props: {
             name={name}
             aria-label={`${label}: a fixed number of years`}
             checked={isYears}
-            onChange={() => onYears(1)}
+            onChange={() => onYears(null)}
           />
           <input
             type="number"
@@ -80,8 +81,8 @@ function TermField(props: {
             step={1}
             aria-label={`${label} in years`}
             disabled={!isYears}
-            value={!isYears ? 1 : Number.isNaN(years) ? "" : years}
-            onChange={(e) => onYears(e.target.valueAsNumber)}
+            value={isYears ? (years ?? "") : ""}
+            onChange={(e) => onYears(Number.isNaN(e.target.valueAsNumber) ? null : e.target.valueAsNumber)}
             className="w-20 rounded-md border border-slate-300 px-2 py-1 disabled:bg-slate-100"
           />
           <span>{yearsSuffix}</span>
@@ -159,6 +160,7 @@ export function NdaForm({ data, onChange }: NdaFormProps) {
         <TermField
           name="mnda-term"
           label="MNDA Term"
+          isYears={data.mndaTerm.kind === "years"}
           years={data.mndaTerm.kind === "years" ? data.mndaTerm.years : null}
           yearsSuffix="year(s) from Effective Date"
           openEndedLabel="Continues until terminated"
@@ -168,6 +170,7 @@ export function NdaForm({ data, onChange }: NdaFormProps) {
         <TermField
           name="confidentiality-term"
           label="Term of Confidentiality"
+          isYears={data.confidentialityTerm.kind === "years"}
           years={data.confidentialityTerm.kind === "years" ? data.confidentialityTerm.years : null}
           yearsSuffix="year(s) from Effective Date (trade secrets protected while they remain trade secrets)"
           openEndedLabel="In perpetuity"

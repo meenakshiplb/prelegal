@@ -12,8 +12,8 @@ export interface NdaFormData {
   purpose: string;
   /** ISO date string (YYYY-MM-DD) as produced by <input type="date">. */
   effectiveDate: string;
-  mndaTerm: { kind: "years"; years: number } | { kind: "untilTerminated" };
-  confidentialityTerm: { kind: "years"; years: number } | { kind: "perpetual" };
+  mndaTerm: { kind: "years"; years: number | null } | { kind: "untilTerminated" };
+  confidentialityTerm: { kind: "years"; years: number | null } | { kind: "perpetual" };
   /** US state whose law governs, e.g. "Delaware". */
   governingLaw: string;
   /** Where the courts are, e.g. "New Castle, DE". */
