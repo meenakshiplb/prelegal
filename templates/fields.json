@@ -1,0 +1,273 @@
+{
+  "description": "Deal-specific fields for each supported document other than the Mutual NDA (which has its own cover page). Sections follow the template markup (keyterms_link, orderform_link, sow_link, businessterms_link, coverpage_link). Optional fields left empty read as \"None.\".",
+  "documents": [
+    {
+      "id": "ai-addendum",
+      "name": "AI Addendum",
+      "template": "ai-addendum.md",
+      "layout": "generic",
+      "parties": ["Provider", "Customer"],
+      "sections": [
+        {
+          "title": "Cover Page",
+          "fields": [
+            { "key": "trainingData", "label": "Training Data", "type": "longtext", "required": true, "help": "Which Customer Inputs or Outputs Provider may use to train models, or \"None\" if Provider may not train on Customer data." },
+            { "key": "trainingPurposes", "label": "Training Purposes", "type": "longtext", "required": true, "help": "What Provider may train models for, or \"None\" if training is not allowed." },
+            { "key": "trainingRestrictions", "label": "Training Restrictions", "type": "longtext", "required": false, "help": "Limits on how Training Data may be used for training." },
+            { "key": "improvementRestrictions", "label": "Improvement Restrictions", "type": "longtext", "required": false, "help": "Limits on using Inputs, Outputs and Training Data to improve the AI system without training." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "business-associate-agreement",
+      "name": "Business Associate Agreement",
+      "template": "business-associate-agreement.md",
+      "layout": "generic",
+      "parties": ["Provider", "Company"],
+      "sections": [
+        {
+          "title": "Key Terms",
+          "fields": [
+            { "key": "agreement", "label": "Agreement", "type": "text", "required": true, "help": "The underlying services agreement this BAA supplements, e.g. \"Cloud Service Agreement dated January 1, 2027\"." },
+            { "key": "baaEffectiveDate", "label": "BAA Effective Date", "type": "date", "required": true, "help": "The date this BAA starts." },
+            { "key": "breachNotificationPeriod", "label": "Breach Notification Period", "type": "text", "required": true, "help": "How quickly Provider must report a breach or impermissible use of PHI, e.g. \"10 business days after discovery\"." },
+            { "key": "limitations", "label": "Limitations", "type": "longtext", "required": false, "help": "Restrictions on how Provider may use or disclose PHI, e.g. no offshore subcontractors." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud-service-agreement",
+      "name": "Cloud Service Agreement",
+      "template": "cloud-service-agreement.md",
+      "layout": "csa",
+      "parties": ["Provider", "Customer"],
+      "sections": [
+        {
+          "title": "Cover Page",
+          "fields": [
+            { "key": "effectiveDate", "label": "Effective Date", "type": "date", "required": true, "help": "The date the framework terms start." },
+            { "key": "governingLaw", "label": "Governing Law", "type": "text", "required": true, "help": "The US state whose law governs, e.g. \"Delaware\"." },
+            { "key": "chosenCourts", "label": "Chosen Courts", "type": "text", "required": true, "help": "The courts for disputes, e.g. \"state or federal courts in Wilmington, Delaware\"." },
+            { "key": "generalCapAmount", "label": "General Cap Amount", "type": "text", "required": true, "help": "Each party's maximum total liability, e.g. \"fees paid or payable in the 12 months before the claim\"." },
+            { "key": "providerCoveredClaims", "label": "Provider Covered Claims", "type": "longtext", "required": false, "help": "Third-party claims Provider indemnifies Customer against, e.g. IP infringement by the Product." },
+            { "key": "customerCoveredClaims", "label": "Customer Covered Claims", "type": "longtext", "required": false, "help": "Third-party claims Customer indemnifies Provider against, e.g. claims about Customer Content." },
+            { "key": "dpa", "label": "DPA", "type": "text", "required": false, "help": "The data processing agreement between the parties, if any." }
+          ]
+        },
+        {
+          "title": "Order Form",
+          "fields": [
+            { "key": "orderDate", "label": "Order Date", "type": "date", "required": true, "help": "The date this Order Form starts." },
+            { "key": "subscriptionPeriod", "label": "Subscription Period", "type": "text", "required": true, "help": "How long the subscription runs before it renews, e.g. \"12 months\"." },
+            { "key": "fees", "label": "Fees", "type": "text", "required": true, "help": "What Customer pays and how often, e.g. \"$2,000 per month\"." },
+            { "key": "nonRenewalNoticeDate", "label": "Non-Renewal Notice Date", "type": "text", "required": true, "help": "The deadline for giving notice of non-renewal, e.g. \"30 days before the end of the Subscription Period\"." },
+            { "key": "technicalSupport", "label": "Technical Support", "type": "longtext", "required": false, "help": "The support Provider gives during the Subscription Period, e.g. \"Email support on business days\"." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-processing-agreement",
+      "name": "Data Processing Agreement",
+      "template": "data-processing-agreement.md",
+      "layout": "generic",
+      "parties": ["Provider", "Customer"],
+      "sections": [
+        {
+          "title": "Key Terms",
+          "fields": [
+            { "key": "agreement", "label": "Agreement", "type": "text", "required": true, "help": "The underlying services agreement this DPA supplements, e.g. \"Cloud Service Agreement dated January 1, 2027\"." },
+            { "key": "natureAndPurposeOfProcessing", "label": "Nature and Purpose of Processing", "type": "longtext", "required": true, "help": "What Provider does with the personal data and why, e.g. \"hosting and support of the Cloud Service\"." },
+            { "key": "categoriesOfPersonalData", "label": "Categories of Personal Data", "type": "longtext", "required": true, "help": "The kinds of personal data processed, e.g. \"names, email addresses, usage logs\"." },
+            { "key": "categoriesOfDataSubjects", "label": "Categories of Data Subjects", "type": "longtext", "required": true, "help": "Whose personal data it is, e.g. \"Customer's employees and end users\"." },
+            { "key": "durationOfProcessing", "label": "Duration of Processing", "type": "text", "required": true, "help": "How long processing lasts, e.g. \"for the term of the Agreement\"." },
+            { "key": "frequencyOfTransfer", "label": "Frequency of Transfer", "type": "text", "required": false, "help": "How often data is transferred, e.g. \"continuous\"." },
+            { "key": "specialCategoryData", "label": "Special Category Data", "type": "longtext", "required": false, "help": "Any sensitive data (health, biometric and similar) processed." },
+            { "key": "specialCategoryDataRestrictions", "label": "Special Category Data Restrictions or Safeguards", "type": "longtext", "required": false, "help": "Extra safeguards for special category data." },
+            { "key": "approvedSubprocessors", "label": "Approved Subprocessors", "type": "longtext", "required": false, "help": "Subprocessors Customer approves, with their location and tasks." },
+            { "key": "governingMemberState", "label": "Governing Member State", "type": "text", "required": false, "help": "EU member state whose law governs the EEA Standard Contractual Clauses, e.g. \"Ireland\"." },
+            { "key": "securityPolicy", "label": "Security Policy", "type": "text", "required": false, "help": "The security standard Provider is audited against, e.g. \"SOC 2 Type II\"." },
+            { "key": "providerSecurityContact", "label": "Provider Security Contact", "type": "text", "required": false, "help": "Where security requests go, e.g. \"security@provider.com\"." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-partner-agreement",
+      "name": "Design Partner Agreement",
+      "template": "design-partner-agreement.md",
+      "layout": "generic",
+      "parties": ["Provider", "Partner"],
+      "sections": [
+        {
+          "title": "Key Terms",
+          "fields": [
+            { "key": "effectiveDate", "label": "Effective Date", "type": "date", "required": true, "help": "The date the agreement starts." },
+            { "key": "term", "label": "Term", "type": "text", "required": true, "help": "How long the agreement runs, e.g. \"6 months\"." },
+            { "key": "program", "label": "Program", "type": "longtext", "required": true, "help": "The design partner program: what Partner gets early access to and how it gives feedback." },
+            { "key": "fees", "label": "Fees", "type": "text", "required": false, "help": "What Partner pays, if anything." },
+            { "key": "governingLaw", "label": "Governing Law", "type": "text", "required": true, "help": "The US state whose law governs, e.g. \"Delaware\"." },
+            { "key": "chosenCourts", "label": "Chosen Courts", "type": "text", "required": true, "help": "The courts for disputes, e.g. \"state or federal courts in Wilmington, Delaware\"." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "partnership-agreement",
+      "name": "Partnership Agreement",
+      "template": "partnership-agreement.md",
+      "layout": "generic",
+      "parties": ["Company", "Partner"],
+      "sections": [
+        {
+          "title": "Business Terms",
+          "fields": [
+            { "key": "obligations", "label": "Obligations", "type": "longtext", "required": true, "help": "What each party will do under the partnership." },
+            { "key": "territory", "label": "Territory", "type": "text", "required": true, "help": "Where the brand license applies, e.g. \"United States\" or \"worldwide\"." },
+            { "key": "paymentProcess", "label": "Payment Process", "type": "text", "required": false, "help": "How fees are billed, e.g. \"monthly invoice\"." },
+            { "key": "paymentSchedule", "label": "Payment Schedule", "type": "text", "required": false, "help": "When fees are due, e.g. \"30 days after invoice\"." }
+          ]
+        },
+        {
+          "title": "Key Terms",
+          "fields": [
+            { "key": "effectiveDate", "label": "Effective Date", "type": "date", "required": true, "help": "The date the agreement starts." },
+            { "key": "endDate", "label": "End Date", "type": "date", "required": true, "help": "The date the agreement ends unless terminated earlier." },
+            { "key": "governingLaw", "label": "Governing Law", "type": "text", "required": true, "help": "The US state whose law governs, e.g. \"Delaware\"." },
+            { "key": "chosenCourts", "label": "Chosen Courts", "type": "text", "required": true, "help": "The courts for disputes, e.g. \"state or federal courts in Wilmington, Delaware\"." },
+            { "key": "generalCapAmount", "label": "General Cap Amount", "type": "text", "required": true, "help": "Each party's maximum total liability, e.g. \"$100,000\"." },
+            { "key": "increasedClaims", "label": "Increased Claims", "type": "longtext", "required": false, "help": "Claims subject to the higher Increased Cap Amount instead of the general cap." },
+            { "key": "increasedCapAmount", "label": "Increased Cap Amount", "type": "text", "required": false, "help": "The higher liability cap for Increased Claims." },
+            { "key": "unlimitedClaims", "label": "Unlimited Claims", "type": "longtext", "required": false, "help": "Claims with no liability cap." },
+            { "key": "companyCoveredClaims", "label": "Company Covered Claims", "type": "longtext", "required": false, "help": "Third-party claims Company indemnifies Partner against." },
+            { "key": "partnerCoveredClaims", "label": "Partner Covered Claims", "type": "longtext", "required": false, "help": "Third-party claims Partner indemnifies Company against." },
+            { "key": "brandGuidelines", "label": "Brand Guidelines", "type": "text", "required": false, "help": "Rules for using each other's brand, or where to find them." },
+            { "key": "additionalWarranties", "label": "Additional Warranties", "type": "longtext", "required": false, "help": "Extra promises either party makes." },
+            { "key": "dpa", "label": "DPA", "type": "text", "required": false, "help": "The data processing agreement between the parties, if any." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pilot-agreement",
+      "name": "Pilot Agreement",
+      "template": "pilot-agreement.md",
+      "layout": "pilot",
+      "parties": ["Provider", "Customer"],
+      "sections": [
+        {
+          "title": "Order Form",
+          "fields": [
+            { "key": "effectiveDate", "label": "Effective Date", "type": "date", "required": true, "help": "The date the pilot agreement starts." },
+            { "key": "pilotPeriod", "label": "Pilot Period", "type": "text", "required": true, "help": "How long Customer can evaluate the product, e.g. \"60 days\"." },
+            { "key": "fees", "label": "Fees", "type": "text", "required": false, "help": "What Customer pays for the pilot, if anything." },
+            { "key": "generalCapAmount", "label": "General Cap Amount", "type": "text", "required": true, "help": "Each party's maximum total liability, e.g. \"$10,000\"." },
+            { "key": "governingLaw", "label": "Governing Law", "type": "text", "required": true, "help": "The US state whose law governs, e.g. \"Delaware\"." },
+            { "key": "chosenCourts", "label": "Chosen Courts", "type": "text", "required": true, "help": "The courts for disputes, e.g. \"state or federal courts in Wilmington, Delaware\"." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "professional-services-agreement",
+      "name": "Professional Services Agreement",
+      "template": "professional-services-agreement.md",
+      "layout": "generic",
+      "parties": ["Provider", "Customer"],
+      "sections": [
+        {
+          "title": "Statement of Work",
+          "fields": [
+            { "key": "deliverables", "label": "Deliverables", "type": "longtext", "required": true, "help": "The services and deliverables Provider will provide." },
+            { "key": "sowTerm", "label": "SOW Term", "type": "text", "required": true, "help": "When the SOW starts and ends, e.g. \"January 1 to June 30, 2027\"." },
+            { "key": "fees", "label": "Fees", "type": "text", "required": true, "help": "What Customer pays, e.g. \"$150 per hour\" or \"$20,000 fixed\"." },
+            { "key": "paymentPeriod", "label": "Payment Period", "type": "text", "required": true, "help": "How long Customer has to pay an invoice, e.g. \"30 days\"." },
+            { "key": "rejectionPeriod", "label": "Rejection Period", "type": "text", "required": false, "help": "How long Customer has to reject a Deliverable." },
+            { "key": "resubmissionPeriod", "label": "Resubmission Period", "type": "text", "required": false, "help": "How long Provider has to fix and resubmit a rejected Deliverable." },
+            { "key": "timeOfAssignment", "label": "Time of Assignment", "type": "text", "required": false, "help": "When ownership of Deliverables passes to Customer, e.g. \"upon payment\"." },
+            { "key": "customerObligations", "label": "Customer Obligations", "type": "longtext", "required": false, "help": "What Customer must provide, e.g. access to systems." },
+            { "key": "insuranceMinimums", "label": "Insurance Minimums", "type": "text", "required": false, "help": "Required insurance coverage, if any." }
+          ]
+        },
+        {
+          "title": "Key Terms",
+          "fields": [
+            { "key": "effectiveDate", "label": "Effective Date", "type": "date", "required": true, "help": "The date the agreement starts." },
+            { "key": "governingLaw", "label": "Governing Law", "type": "text", "required": true, "help": "The US state whose law governs, e.g. \"Delaware\"." },
+            { "key": "chosenCourts", "label": "Chosen Courts", "type": "text", "required": true, "help": "The courts for disputes, e.g. \"state or federal courts in Wilmington, Delaware\"." },
+            { "key": "generalCapAmount", "label": "General Cap Amount", "type": "text", "required": true, "help": "Each party's maximum total liability, e.g. \"fees paid in the 12 months before the claim\"." },
+            { "key": "increasedClaims", "label": "Increased Claims", "type": "longtext", "required": false, "help": "Claims subject to the higher Increased Cap Amount instead of the general cap." },
+            { "key": "increasedCapAmount", "label": "Increased Cap Amount", "type": "text", "required": false, "help": "The higher liability cap for Increased Claims." },
+            { "key": "unlimitedClaims", "label": "Unlimited Claims", "type": "longtext", "required": false, "help": "Claims with no liability cap." },
+            { "key": "providerCoveredClaims", "label": "Provider Covered Claims", "type": "longtext", "required": false, "help": "Third-party claims Provider indemnifies Customer against." },
+            { "key": "customerCoveredClaims", "label": "Customer Covered Claims", "type": "longtext", "required": false, "help": "Third-party claims Customer indemnifies Provider against." },
+            { "key": "additionalWarranties", "label": "Additional Warranties", "type": "longtext", "required": false, "help": "Extra promises Provider makes." },
+            { "key": "customerPolicies", "label": "Customer Policies", "type": "text", "required": false, "help": "Customer policies Provider must follow, if any." },
+            { "key": "securityPolicy", "label": "Security Policy", "type": "text", "required": false, "help": "Security standard Provider must follow, if any." },
+            { "key": "dpa", "label": "DPA", "type": "text", "required": false, "help": "The data processing agreement between the parties, if any." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "service-level-agreement",
+      "name": "Service Level Agreement",
+      "template": "service-level-agreement.md",
+      "layout": "generic",
+      "parties": ["Provider", "Customer"],
+      "sections": [
+        {
+          "title": "Order Form",
+          "fields": [
+            { "key": "subscriptionPeriod", "label": "Subscription Period", "type": "text", "required": true, "help": "The subscription the service levels apply to, e.g. \"12 months\"." },
+            { "key": "targetUptime", "label": "Target Uptime", "type": "text", "required": true, "help": "Monthly availability target, e.g. \"99.9%\"." },
+            { "key": "uptimeCredit", "label": "Uptime Credit", "type": "text", "required": true, "help": "Credit when uptime is missed, e.g. \"10% of monthly fees\"." },
+            { "key": "targetResponseTime", "label": "Target Response Time", "type": "text", "required": true, "help": "How fast support requests are acknowledged, e.g. \"4 business hours\"." },
+            { "key": "responseTimeCredit", "label": "Response Time Credit", "type": "text", "required": true, "help": "Credit when the response time is missed, e.g. \"5% of monthly fees\"." },
+            { "key": "supportChannel", "label": "Support Channel", "type": "text", "required": true, "help": "Where support requests are sent, e.g. \"support@provider.com\"." },
+            { "key": "scheduledDowntime", "label": "Scheduled Downtime", "type": "text", "required": false, "help": "Planned maintenance windows that don't count as downtime." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "software-license-agreement",
+      "name": "Software License Agreement",
+      "template": "software-license-agreement.md",
+      "layout": "generic",
+      "parties": ["Provider", "Customer"],
+      "sections": [
+        {
+          "title": "Order Form",
+          "fields": [
+            { "key": "orderDate", "label": "Order Date", "type": "date", "required": true, "help": "The date this Order Form starts." },
+            { "key": "subscriptionPeriod", "label": "Subscription Period", "type": "text", "required": true, "help": "How long the license runs before it renews, e.g. \"12 months\"." },
+            { "key": "permittedUses", "label": "Permitted Uses", "type": "longtext", "required": true, "help": "What Customer may use the software for." },
+            { "key": "paymentProcess", "label": "Payment Process", "type": "text", "required": true, "help": "How Customer pays, e.g. \"annual invoice, due in 30 days\"." },
+            { "key": "nonRenewalNoticeDate", "label": "Non-Renewal Notice Date", "type": "text", "required": true, "help": "The deadline for giving notice of non-renewal, e.g. \"30 days before the end of the Subscription Period\"." },
+            { "key": "warrantyPeriod", "label": "Warranty Period", "type": "text", "required": true, "help": "How long Provider warrants the software works as documented, e.g. \"90 days\"." },
+            { "key": "licenseLimits", "label": "License Limits", "type": "text", "required": false, "help": "Limits such as number of users or installations." },
+            { "key": "deletionProcedure", "label": "Deletion Procedure", "type": "text", "required": false, "help": "How Customer removes the software when the license ends." }
+          ]
+        },
+        {
+          "title": "Key Terms",
+          "fields": [
+            { "key": "effectiveDate", "label": "Effective Date", "type": "date", "required": true, "help": "The date the framework terms start." },
+            { "key": "governingLaw", "label": "Governing Law", "type": "text", "required": true, "help": "The US state whose law governs, e.g. \"Delaware\"." },
+            { "key": "chosenCourts", "label": "Chosen Courts", "type": "text", "required": true, "help": "The courts for disputes, e.g. \"state or federal courts in Wilmington, Delaware\"." },
+            { "key": "generalCapAmount", "label": "General Cap Amount", "type": "text", "required": true, "help": "Each party's maximum total liability, e.g. \"fees paid in the 12 months before the claim\"." },
+            { "key": "increasedClaims", "label": "Increased Claims", "type": "longtext", "required": false, "help": "Claims subject to the higher Increased Cap Amount instead of the general cap." },
+            { "key": "increasedCapAmount", "label": "Increased Cap Amount", "type": "text", "required": false, "help": "The higher liability cap for Increased Claims." },
+            { "key": "unlimitedClaims", "label": "Unlimited Claims", "type": "longtext", "required": false, "help": "Claims with no liability cap." },
+            { "key": "providerCoveredClaims", "label": "Provider Covered Claims", "type": "longtext", "required": false, "help": "Third-party claims Provider indemnifies Customer against." },
+            { "key": "customerCoveredClaims", "label": "Customer Covered Claims", "type": "longtext", "required": false, "help": "Third-party claims Customer indemnifies Provider against." },
+            { "key": "additionalWarranties", "label": "Additional Warranties", "type": "longtext", "required": false, "help": "Extra promises Provider makes." }
+          ]
+        }
+      ]
+    }
+  ]
+}
