@@ -1,3 +1,4 @@
+import type { DocumentFields } from "./documents/types";
 import type { NdaFormData } from "./nda/types";
 
 export interface ChatMessage {
@@ -5,9 +6,17 @@ export interface ChatMessage {
   content: string;
 }
 
-export interface ChatReply {
+/** What the chat works on: the chosen document (null until chosen) and the answers for it. */
+export interface ChatState {
+  docType: string | null;
+  /** A document switch the AI asked the user to confirm; sent back with the next message. */
+  pendingSwitch: string | null;
+  nda: NdaFormData;
+  document: DocumentFields;
+}
+
+export interface ChatReply extends ChatState {
   reply: string;
-  fields: NdaFormData;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -24,11 +33,11 @@ export async function fetchGreeting(): Promise<string> {
   return (await request<{ message: string }>("/api/chat/greeting")).message;
 }
 
-/** Sends the conversation and current fields; returns the AI's reply and the updated fields. */
-export function sendChat(messages: ChatMessage[], fields: NdaFormData): Promise<ChatReply> {
+/** Sends the conversation and current state; returns the AI's reply and the updated state. */
+export function sendChat(messages: ChatMessage[], state: ChatState): Promise<ChatReply> {
   return request<ChatReply>("/api/chat/message", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages, fields }),
+    body: JSON.stringify({ messages, ...state }),
   });
 }
