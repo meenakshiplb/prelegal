@@ -10,7 +10,10 @@ const template = readFileSync(path.join(__dirname, "../../../../templates/mutual
 function completeData(): NdaFormData {
   return {
     ...defaultFormData(),
+    purpose: "Evaluating a partnership.",
     effectiveDate: "2026-12-02",
+    mndaTerm: { kind: "years", years: 1 },
+    confidentialityTerm: { kind: "years", years: 1 },
     governingLaw: "Delaware",
     jurisdiction: "New Castle, DE",
     party1: { company: "Acme, Inc.", name: "Ada Lovelace", title: "CEO", noticeAddress: "legal@acme.test" },
@@ -106,7 +109,10 @@ describe("buildCoverPage", () => {
   it("flags unanswered required fields with placeholders", () => {
     const lines = buildCoverPage(defaultFormData()).sections.flatMap((s) => s.lines);
     expect(lines.filter((l) => l.missing).map((l) => l.text)).toEqual([
+      "[Purpose]",
       "[Effective Date]",
+      "[MNDA Term]",
+      "[Term of Confidentiality]",
       "Governing Law: [State]",
       "Jurisdiction: [City or county and state]",
     ]);
@@ -120,7 +126,10 @@ describe("missingFields", () => {
 
   it("lists what is still needed", () => {
     expect(missingFields(defaultFormData())).toEqual([
+      "Purpose",
       "Effective Date",
+      "MNDA Term (years)",
+      "Term of Confidentiality (years)",
       "Governing Law",
       "Jurisdiction",
       "Party 1 company",
@@ -129,7 +138,10 @@ describe("missingFields", () => {
   });
 
   it("rejects a term that is not a whole number of years", () => {
-    expect(missingFields({ ...completeData(), mndaTerm: { kind: "years", years: Number.NaN } })).toEqual([
+    expect(missingFields({ ...completeData(), mndaTerm: { kind: "years", years: 1.5 } })).toEqual([
+      "MNDA Term (years)",
+    ]);
+    expect(missingFields({ ...completeData(), mndaTerm: { kind: "years", years: null } })).toEqual([
       "MNDA Term (years)",
     ]);
     expect(missingFields({ ...completeData(), confidentialityTerm: { kind: "years", years: 0 } })).toEqual([

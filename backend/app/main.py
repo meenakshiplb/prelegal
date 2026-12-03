@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app import auth
+from app import auth, chat
 from app.config import Settings
 from app.db import init_db
 
@@ -22,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Prelegal", lifespan=lifespan)
     app.state.settings = settings
     app.include_router(auth.router)
+    app.include_router(chat.router)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:

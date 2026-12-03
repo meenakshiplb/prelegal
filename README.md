@@ -20,3 +20,5 @@ The app runs at http://localhost:8000. The SQLite database is recreated on every
 
 - Backend (`backend/`, FastAPI + uv): `uv run uvicorn app.main:app --reload`, tests with `uv run pytest`
 - Frontend (`frontend/`, Next.js static export): `npm run dev`, tests with `npm test`, build with `npm run build`
+- The frontend calls the API on the same origin, so test the full app through FastAPI: `npm run build`, then
+  run the backend with `uv run --env-file ../.env uvicorn app.main:app` and open http://localhost:8000

@@ -38,13 +38,13 @@ export function emptyParty(): Party {
   return { company: "", name: "", title: "", noticeAddress: "" };
 }
 
-/** Starting values, matching the defaults suggested by the template. */
+/** Starting values: everything unanswered, so the AI asks about each field. */
 export function defaultFormData(): NdaFormData {
   return {
-    purpose: "Evaluating whether to enter into a business relationship with the other party.",
+    purpose: "",
     effectiveDate: "",
-    mndaTerm: { kind: "years", years: 1 },
-    confidentialityTerm: { kind: "years", years: 1 },
+    mndaTerm: { kind: "years", years: null },
+    confidentialityTerm: { kind: "years", years: null },
     governingLaw: "",
     jurisdiction: "",
     modifications: "",
@@ -66,22 +66,30 @@ export function formatDate(isoDate: string): string {
   });
 }
 
-const years = (n: number) => `${n} year${n === 1 ? "" : "s"}`;
+const validYears = (n: number | null): n is number => n !== null && Number.isInteger(n) && n >= 1;
+const years = (n: number) =>`${n} year${n === 1 ? "" : "s"}`;
 /** The answer, or a bracketed placeholder flagged as missing. */
 const answer = (value: string, label: string, prefix = ""): CoverPageLine =>
   value.trim() ? { text: prefix + value.trim() } : { text: `${prefix}[${label}]`, missing: true };
 
 /** Builds the filled-in cover page from the user's answers. */
 export function buildCoverPage(data: NdaFormData): CoverPage {
-  const mndaTerm =
-    data.mndaTerm.kind === "years"
-      ? `Expires ${years(data.mndaTerm.years)} from Effective Date.`
-      : "Continues until terminated in accordance with the terms of the MNDA.";
+  const { mndaTerm, confidentialityTerm } = data;
+  const mndaTermLine: CoverPageLine =
+    mndaTerm.kind === "untilTerminated"
+      ? { text: "Continues until terminated in accordance with the terms of the MNDA." }
+      : validYears(mndaTerm.years)
+        ? { text: `Expires ${years(mndaTerm.years)} from Effective Date.` }
+        : { text: "[MNDA Term]", missing: true };
 
-  const confidentialityTerm =
-    data.confidentialityTerm.kind === "years"
-      ? `${years(data.confidentialityTerm.years)} from Effective Date, but in the case of trade secrets until Confidential Information is no longer considered a trade secret under applicable laws.`
-      : "In perpetuity.";
+  const confidentialityLine: CoverPageLine =
+    confidentialityTerm.kind === "perpetual"
+      ? { text: "In perpetuity." }
+      : validYears(confidentialityTerm.years)
+        ? {
+            text: `${years(confidentialityTerm.years)} from Effective Date, but in the case of trade secrets until Confidential Information is no longer considered a trade secret under applicable laws.`,
+          }
+        : { text: "[Term of Confidentiality]", missing: true };
 
   const partyValues = (pick: (p: Party) => string): [string, string] => [
     pick(data.party1).trim(),
@@ -103,11 +111,11 @@ export function buildCoverPage(data: NdaFormData): CoverPage {
         heading: "Effective Date",
         lines: [answer(formatDate(data.effectiveDate), "Effective Date")],
       },
-      { heading: "MNDA Term", hint: "The length of this MNDA", lines: [{ text: mndaTerm }] },
+      { heading: "MNDA Term", hint: "The length of this MNDA", lines: [mndaTermLine] },
       {
         heading: "Term of Confidentiality",
         hint: "How long Confidential Information is protected",
-        lines: [{ text: confidentialityTerm }],
+        lines: [confidentialityLine],
       },
       {
         heading: "Governing Law & Jurisdiction",
@@ -147,7 +155,6 @@ export function missingFields(data: NdaFormData): string[] {
   const require = (value: string, label: string) => {
     if (!value.trim()) missing.push(label);
   };
-  const validYears = (n: number) => Number.isInteger(n) && n >= 1;
 
   require(data.purpose, "Purpose");
   if (!formatDate(data.effectiveDate)) missing.push("Effective Date");

@@ -59,5 +59,6 @@ def test_me_requires_valid_token(client):
 
 def test_me_rejects_expired_token(client, settings):
     user_id = signup(client).json()["id"]
+    client.cookies.clear()
     client.cookies.set(COOKIE_NAME, create_token(user_id, settings.jwt_secret, -1))
     assert client.get("/api/auth/me").status_code == 401

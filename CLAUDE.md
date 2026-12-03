@@ -8,7 +8,7 @@ The available documents are covered in the catalog.json file in the project root
 
 @catalog.json
 
-The current implementation supports only the Mutual NDA, via a manual form (no AI chat yet). See Implementation Status below.
+The current implementation supports only the Mutual NDA, via AI chat plus an editable form. See Implementation Status below.
 
 ## Development process
 
@@ -67,13 +67,17 @@ Backend available at http://localhost:8000
   - Multi-stage `Dockerfile` (Node build, then Python + uv) and start/stop scripts in `scripts/`
   - Tests: `cd backend && uv run pytest`; `cd frontend && npm test`
 
-### Planned (PL-5)
-- AI chat interface replaces manual form for NDA creation
+### Completed (PL-5 / KAN-8)
+- AI chat interface for NDA creation; the manual form is kept alongside it in an "Edit fields" tab
 - Uses LiteLLM via OpenRouter with Cerebras inference (gpt-oss-120b model)
 - Structured outputs for reliable field extraction from conversation
 - Live preview updates as AI extracts fields from chat
 - AI greets user, asks questions conversationally, and confirms when complete
 - Download button appears when all required fields are gathered
+- Stateless: the browser sends the full history and current fields each turn; no sign-in required
+- The AI returns only changed fields (`app/nda.py` merges them). Form edits are sent to the AI as an
+  "(Edited in the form: ...)" message, because without it the model restates older values and undoes the edit
+- Fields start empty; the form is locked while the AI replies
 
 ### Planned (PL-6)
 - Support for all 11 document types from catalog.json
@@ -99,7 +103,9 @@ Backend available at http://localhost:8000
 - `POST /api/auth/signin` - Sign in and receive session cookie (401 on bad credentials)
 - `POST /api/auth/signout` - Clear session cookie (204)
 - `GET /api/auth/me` - Current user (401 if not signed in)
+- `GET /api/chat/greeting` - Fixed opening message from the AI
+- `POST /api/chat/message` - `{messages, fields}` in, `{reply, fields}` out (502 if the AI call fails)
 - `/docs` - FastAPI interactive API docs
 
 ### Config (environment variables)
-`DATABASE_PATH`, `STATIC_DIR`, `JWT_SECRET` (random per process if unset), `TOKEN_TTL_MINUTES` (default 1440), `SECURE_COOKIES` (default false)
+`OPENROUTER_API_KEY` (from `.env`), `DATABASE_PATH`, `STATIC_DIR`, `JWT_SECRET` (random per process if unset), `TOKEN_TTL_MINUTES` (default 1440), `SECURE_COOKIES` (default false)
