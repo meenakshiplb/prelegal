@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildCoverPage, defaultFormData, formatDate, missingFields, pdfFileName } from "./coverPage";
+import { buildCoverPage, defaultFormData, formatDate, missingFields } from "./coverPage";
 import { parseInline, parseStandardTerms } from "./standardTerms";
 import type { NdaFormData } from "./types";
 
@@ -155,12 +155,5 @@ describe("formatDate", () => {
     expect(formatDate("2026-01-01")).toBe("January 1, 2026");
     expect(formatDate("")).toBe("");
     expect(formatDate("not a date")).toBe("");
-  });
-});
-
-describe("pdfFileName", () => {
-  it("names the file after both companies", () => {
-    expect(pdfFileName(completeData())).toBe("Mutual-NDA-Acme-Inc-and-Globex-LLC.pdf");
-    expect(pdfFileName(defaultFormData())).toBe("Mutual-NDA.pdf");
   });
 });

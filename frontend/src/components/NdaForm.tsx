@@ -11,7 +11,7 @@ const inputClass =
   "mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 const labelClass = "block text-sm font-medium text-slate-700";
 
-function Fieldset({ legend, children }: { legend: string; children: React.ReactNode }) {
+export function Fieldset({ legend, children }: { legend: string; children: React.ReactNode }) {
   return (
     <fieldset className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
       <legend className="px-1 text-sm font-semibold text-slate-900">{legend}</legend>
@@ -20,8 +20,12 @@ function Fieldset({ legend, children }: { legend: string; children: React.ReactN
   );
 }
 
-function TextField(props: {
+export function TextField(props: {
   id: string;
+  type?: "text" | "date";
+  help?: string;
+  /** Matches the server's limit for the field. */
+  maxLength?: number;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -29,12 +33,13 @@ function TextField(props: {
   required?: boolean;
   multiline?: boolean;
 }) {
-  const { id, label, value, onChange, placeholder, required, multiline } = props;
+  const { id, type = "text", help, maxLength = 500, label, value, onChange, placeholder, required, multiline } = props;
   const common = {
     id,
     value,
     placeholder,
     required,
+    maxLength,
     className: inputClass,
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       onChange(e.target.value),
@@ -45,7 +50,8 @@ function TextField(props: {
         {label}
         {required && <span className="text-red-600"> *</span>}
       </label>
-      {multiline ? <textarea rows={3} {...common} /> : <input type="text" {...common} />}
+      {help && <p className="mt-0.5 text-xs text-slate-500">{help}</p>}
+      {multiline ? <textarea rows={3} {...common} /> : <input type={type} {...common} />}
     </div>
   );
 }
@@ -102,7 +108,7 @@ function TermField(props: {
   );
 }
 
-function PartyFields({
+export function PartyFields({
   prefix,
   legend,
   party,
@@ -142,6 +148,7 @@ export function NdaForm({ data, onChange }: NdaFormProps) {
           value={data.purpose}
           onChange={(v) => set("purpose", v)}
           required
+          maxLength={2000}
           multiline
         />
         <div>
@@ -208,6 +215,7 @@ export function NdaForm({ data, onChange }: NdaFormProps) {
           placeholder="Leave blank for none"
           value={data.modifications}
           onChange={(v) => set("modifications", v)}
+          maxLength={5000}
           multiline
         />
       </Fieldset>

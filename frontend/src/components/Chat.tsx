@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type ChatMessage, fetchGreeting, sendChat } from "@/lib/chat";
+import { type ChatMessage, type ChatState, fetchGreeting, sendChat } from "@/lib/chat";
 import { editNote } from "@/lib/nda/edits";
-import type { NdaFormData } from "@/lib/nda/types";
 
-interface NdaChatProps {
-  data: NdaFormData;
-  onChange: (data: NdaFormData) => void;
+interface ChatProps {
+  state: ChatState;
+  onChange: (state: ChatState) => void;
   /** Edits made in the form since the last message, reported to the AI with the next one. */
   formEdits: Record<string, string>;
   onEditsSent: () => void;
@@ -15,8 +14,8 @@ interface NdaChatProps {
   onPendingChange: (pending: boolean) => void;
 }
 
-/** Freeform chat with the AI, which fills in the NDA fields from the user's answers. */
-export function NdaChat({ data, onChange, formEdits, onEditsSent, onPendingChange }: NdaChatProps) {
+/** Freeform chat with the AI, which picks the document and fills in its fields from the user's answers. */
+export function Chat({ state, onChange, formEdits, onEditsSent, onPendingChange }: ChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
@@ -47,9 +46,9 @@ export function NdaChat({ data, onChange, formEdits, onEditsSent, onPendingChang
     setPending(true);
     onPendingChange(true);
     try {
-      const { reply, fields } = await sendChat(history, data);
+      const { reply, ...next } = await sendChat(history, state);
       setMessages([...history, { role: "assistant", content: reply }]);
-      onChange(fields);
+      onChange(next);
     } catch (e) {
       setError((e as Error).message);
     } finally {

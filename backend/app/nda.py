@@ -44,6 +44,16 @@ class NdaFields(CamelModel):
     party2: Party
 
 
+def empty_nda(company1: str = "", company2: str = "") -> NdaFields:
+    """A blank NDA, optionally keeping the two company names already given."""
+    return NdaFields(
+        mnda_term=MndaTerm(kind="years"),
+        confidentiality_term=ConfidentialityTerm(kind="years"),
+        party1=Party(company=company1),
+        party2=Party(company=company2),
+    )
+
+
 class PartyUpdate(BaseModel):
     company: str | None
     name: str | None
@@ -70,6 +80,13 @@ class FieldUpdates(BaseModel):
 TEXT_FIELDS = ("purpose", "effective_date", "governing_law", "jurisdiction", "modifications")
 
 
+def merge_parties(merged: BaseModel, updates: BaseModel) -> None:
+    """Apply the non-null sub-fields of updates.party1 and updates.party2 to merged, in place."""
+    for key in ("party1", "party2"):
+        if (party := getattr(updates, key)) is not None:
+            setattr(merged, key, getattr(merged, key).model_copy(update=party.model_dump(exclude_none=True)))
+
+
 def apply_updates(fields: NdaFields, updates: FieldUpdates) -> NdaFields:
     """Return a copy of the fields with every non-null update applied."""
     merged = fields.model_copy(deep=True)
@@ -87,10 +104,7 @@ def apply_updates(fields: NdaFields, updates: FieldUpdates) -> NdaFields:
     elif updates.confidentiality_term_years is not None:
         merged.confidentiality_term = ConfidentialityTerm(kind="years", years=updates.confidentiality_term_years)
 
-    for key in ("party1", "party2"):
-        if (party := getattr(updates, key)) is not None:
-            current = getattr(merged, key)
-            setattr(merged, key, current.model_copy(update=party.model_dump(exclude_none=True)))
+    merge_parties(merged, updates)
     return merged
 
 

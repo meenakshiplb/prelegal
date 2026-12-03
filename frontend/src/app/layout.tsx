@@ -8,8 +8,8 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Mutual NDA Creator · Prelegal",
-  description: "Create a completed Common Paper Mutual Non-Disclosure Agreement and download it as a PDF.",
+  title: "Legal Agreement Creator · Prelegal",
+  description: "Draft Common Paper legal agreements with an AI assistant and download them as PDFs.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

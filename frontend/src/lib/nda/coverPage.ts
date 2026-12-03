@@ -170,14 +170,3 @@ export function missingFields(data: NdaFormData): string[] {
   require(data.party2.company, "Party 2 company");
   return missing;
 }
-
-/** File name for the download, e.g. "Mutual-NDA-Acme-Inc-and-Globex.pdf". */
-export function pdfFileName(data: NdaFormData): string {
-  const slug = (s: string) =>
-    s
-      .trim()
-      .replace(/[^A-Za-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-  const parties = [data.party1.company, data.party2.company].map(slug).filter(Boolean);
-  return parties.length ? `Mutual-NDA-${parties.join("-and-")}.pdf` : "Mutual-NDA.pdf";
-}

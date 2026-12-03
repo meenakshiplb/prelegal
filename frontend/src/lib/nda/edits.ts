@@ -3,6 +3,8 @@ import type { NdaFormData, Party } from "./types";
 
 type Term = { kind: string; years?: number | null };
 
+const MAX_QUOTED = 200;
+
 const termText = (term: Term, openEnded: string) =>
   term.kind !== "years" ? openEnded : term.years == null ? "" : `${term.years} year(s)`;
 
@@ -28,10 +30,10 @@ export function describeFields(data: NdaFormData): [string, string][] {
   ];
 }
 
-/** The fields whose value differs between two versions, as label to new value. */
-export function changedFields(before: NdaFormData, after: NdaFormData): Record<string, string> {
-  const old = new Map(describeFields(before));
-  return Object.fromEntries(describeFields(after).filter(([label, value]) => old.get(label) !== value));
+/** The answers whose value differs between two versions (labelled entries), as label to new value. */
+export function changedFields(before: [string, string][], after: [string, string][]): Record<string, string> {
+  const old = new Map(before);
+  return Object.fromEntries(after.filter(([label, value]) => old.get(label) !== value));
 }
 
 /**
@@ -39,8 +41,14 @@ export function changedFields(before: NdaFormData, after: NdaFormData): Record<s
  * tends to restate older values from the conversation and undo the edit.
  */
 export function editNote(edits: Record<string, string>): ChatMessage[] {
+  // Long values are not quoted: the AI also gets every current value, and the
+  // note must stay within the server's message size limit.
   const parts = Object.entries(edits).map(([label, value]) =>
-    value ? `${label} is now "${value}"` : `${label} was cleared`,
+    !value
+      ? `${label} was cleared`
+      : value.length > MAX_QUOTED
+        ? `${label} was changed; its new value is in the current values`
+        : `${label} is now "${value}"`,
   );
   return parts.length ? [{ role: "user", content: `(Edited in the form: ${parts.join("; ")}.)` }] : [];
 }
