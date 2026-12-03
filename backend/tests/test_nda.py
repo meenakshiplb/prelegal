@@ -1,4 +1,4 @@
-from app.nda import FieldUpdates, NdaFields, PartyUpdate, apply_updates
+from app.nda import FieldUpdates, NdaFields, PartyUpdate, apply_updates, missing_fields
 
 EMPTY = {
     "purpose": "",
@@ -51,3 +51,40 @@ def test_term_updates():
 def test_json_uses_camel_case():
     dumped = NdaFields.model_validate(EMPTY).model_dump(by_alias=True)
     assert dumped == EMPTY
+
+
+COMPLETE = {
+    **EMPTY,
+    "purpose": "Evaluating a partnership",
+    "effectiveDate": "2026-12-03",
+    "mndaTerm": {"kind": "years", "years": 2},
+    "confidentialityTerm": {"kind": "perpetual"},
+    "governingLaw": "Delaware",
+    "jurisdiction": "Wilmington, DE",
+    "party1": {**EMPTY["party1"], "company": "Acme Inc"},
+    "party2": {**EMPTY["party2"], "company": "Globex LLC"},
+}
+
+
+def test_missing_fields_lists_every_required_answer_in_order():
+    assert missing_fields(NdaFields.model_validate(EMPTY)) == [
+        "Party 1's company name",
+        "Party 2's company name",
+        "the purpose of sharing confidential information",
+        "the effective date",
+        "the MNDA term (a number of years, or until terminated)",
+        "the term of confidentiality (a number of years, or in perpetuity)",
+        "the governing law (US state)",
+        "the jurisdiction (city or county and state of the courts)",
+    ]
+
+
+def test_missing_fields_empty_when_complete_without_optional_details():
+    assert missing_fields(NdaFields.model_validate(COMPLETE)) == []
+
+
+def test_missing_fields_rejects_invalid_date_and_years():
+    fields = NdaFields.model_validate(
+        {**COMPLETE, "effectiveDate": "tomorrow", "mndaTerm": {"kind": "years", "years": 0}}
+    )
+    assert missing_fields(fields) == ["the effective date", "the MNDA term (a number of years, or until terminated)"]

@@ -78,6 +78,8 @@ Backend available at http://localhost:8000
 - The AI returns only changed fields (`app/nda.py` merges them). Form edits are sent to the AI as an
   "(Edited in the form: ...)" message, because without it the model restates older values and undoes the edit
 - Fields start empty; the form is locked while the AI replies
+- The AI keeps asking until every required field is answered: the backend passes it the missing list and, if a
+  reply asks nothing while answers are missing, appends a question (`finish_reply` in `app/chat.py`)
 
 ### Planned (PL-6)
 - Support for all 11 document types from catalog.json

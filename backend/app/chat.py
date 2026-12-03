@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, status
 from litellm import completion
 from pydantic import BaseModel, Field, field_validator
 
-from app.nda import FieldUpdates, NdaFields, apply_updates
+from app.nda import FieldUpdates, NdaFields, apply_updates, missing_fields
 
 MODEL = "openrouter/openai/gpt-oss-120b"
 EXTRA_BODY = {"provider": {"order": ["cerebras"]}}
@@ -36,6 +36,9 @@ Fields to fill in:
 Current values (the user may also edit these directly; they override anything said earlier in the chat):
 {fields}
 
+Required answers still missing before the user's latest message (needed to download the PDF):
+{missing}
+
 Rules:
 - Put only NEW values the user stated or clearly confirmed in their latest message into updates; use null \
 for everything else. Never repeat a value from earlier messages or from the current values: if the current \
@@ -46,8 +49,10 @@ those are the latest values and replace anything said before.
 - When the user names the two companies, the first one named is party1 and the second is party2: \
   set party1.company and party2.company.
 - Never invent values. If an answer is ambiguous, ask a follow-up question.
-- Ask about one or two missing fields at a time, in a natural order, and always end with a question \
-while anything required or the party signatory details are missing.
+- Keep asking until every required answer is given. Unless the latest message completes them all, your \
+reply must end with a direct question, ending in "?", about the next one or two missing required answers \
+(for example "What is the effective date?", not "Please provide the effective date."). Ask about the optional \
+signatory details (name, title, notice address) only after the required answers, or together with them.
 - When all required fields are filled, briefly summarise and tell the user they can download the PDF.
 - Keep replies short and plain. You are not a lawyer and do not give legal advice."""
 
@@ -88,13 +93,30 @@ class AiTurn(BaseModel):
 
 def ask_ai(request: ChatRequest) -> AiTurn:
     """Send the conversation to the model and parse its structured reply."""
-    system = SYSTEM_PROMPT.format(today=date.today().isoformat(), fields=request.fields.model_dump_json(indent=2))
+    missing = missing_fields(request.fields)
+    system = SYSTEM_PROMPT.format(
+        today=date.today().isoformat(),
+        fields=request.fields.model_dump_json(indent=2),
+        missing="\n".join(f"- {label}" for label in missing) or "- none",
+    )
     messages = [{"role": "system", "content": system}, *(m.model_dump() for m in request.messages)]
     response = completion(
         model=MODEL, messages=messages, response_format=AiTurn, reasoning_effort="low", extra_body=EXTRA_BODY
     )
     return AiTurn.model_validate_json(response.choices[0].message.content)
 
+
+
+def finish_reply(reply: str, missing: list[str]) -> str:
+    """Make sure the reply asks for missing required answers, or says the PDF is ready.
+
+    The model sometimes just acknowledges an answer without asking for what is still needed.
+    """
+    if missing and "?" not in reply:
+        return f"{reply}\n\nCould you tell me {' and '.join(missing[:2])}?"
+    if not missing and "download" not in reply.lower():
+        return f"{reply}\n\nAll required details are filled in, so you can download the PDF now."
+    return reply
 
 @router.get("/greeting")
 def greeting() -> dict[str, str]:
@@ -110,4 +132,5 @@ def message(request: ChatRequest) -> ChatResponse:
     except Exception:
         log.exception("AI chat call failed")
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "The AI assistant is unavailable. Please try again.")
-    return ChatResponse(reply=turn.reply, fields=apply_updates(request.fields, turn.updates))
+    fields = apply_updates(request.fields, turn.updates)
+    return ChatResponse(reply=finish_reply(turn.reply, missing_fields(fields)), fields=fields)

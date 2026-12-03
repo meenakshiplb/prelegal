@@ -1,5 +1,6 @@
-"""Mutual NDA cover page fields, and merging the AI's updates into them."""
+"""Mutual NDA cover page fields, merging the AI's updates into them, and what is still missing."""
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -91,3 +92,31 @@ def apply_updates(fields: NdaFields, updates: FieldUpdates) -> NdaFields:
             current = getattr(merged, key)
             setattr(merged, key, current.model_copy(update=party.model_dump(exclude_none=True)))
     return merged
+
+
+def valid_years(years: int | None) -> bool:
+    return years is not None and years >= 1
+
+
+def missing_fields(fields: NdaFields) -> list[str]:
+    """Required answers still missing, worded for the user, in the order to ask for them.
+
+    Mirrors missingFields() in the frontend, which decides when the PDF can be downloaded.
+    """
+    checks = [
+        (fields.party1.company.strip(), "Party 1's company name"),
+        (fields.party2.company.strip(), "Party 2's company name"),
+        (fields.purpose.strip(), "the purpose of sharing confidential information"),
+        (re.fullmatch(r"\d{4}-\d{2}-\d{2}", fields.effective_date), "the effective date"),
+        (
+            fields.mnda_term.kind == "untilTerminated" or valid_years(fields.mnda_term.years),
+            "the MNDA term (a number of years, or until terminated)",
+        ),
+        (
+            fields.confidentiality_term.kind == "perpetual" or valid_years(fields.confidentiality_term.years),
+            "the term of confidentiality (a number of years, or in perpetuity)",
+        ),
+        (fields.governing_law.strip(), "the governing law (US state)"),
+        (fields.jurisdiction.strip(), "the jurisdiction (city or county and state of the courts)"),
+    ]
+    return [label for answered, label in checks if not answered]
